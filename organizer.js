@@ -117,7 +117,7 @@ export async function reports(toast,state){
     for(const r of records){
       const line=document.createElement("div");line.className="bar";
       const title=document.createElement("span");title.textContent=r.title+" · "+new Date(r.date).toLocaleDateString("th-TH")+" · "+r.rounds.length+" รอบ";
-      const btn=document.createElement("button");btn.textContent="Excel ↓";btn.onclick=()=>download(r);
+      const btn=document.createElement("button");btn.textContent="Excel ↓";btn.onclick=()=>download(r,btn);
       const del=document.createElement("button");del.textContent="ลบ";del.onclick=async()=>{
         if(!confirm("ลบประวัติรายการนี้หรือไม่?"))return;
         if(guest)localStorage.setItem(cacheKey,JSON.stringify(local().filter(x=>x.id!==r.id)));

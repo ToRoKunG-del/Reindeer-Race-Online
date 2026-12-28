@@ -21,10 +21,71 @@ export function workbook(report){
   };
   return zipSync(Object.fromEntries(Object.entries(files).map(([name,data])=>[name,strToU8(data)])));
 }
-export function download(report){
-  const a=document.createElement("a");
-  a.download="Reindeer-"+report.date.slice(0,10)+"-"+report.id.slice(0,8)+".xlsx";
-  a.href=URL.createObjectURL(new Blob([workbook(report)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+// Keep the actual download link available throughout the dialog. A browser can
+// ask where to save long after a click, so a short expiry loses valid retries.
+export function download(report, trigger) {
+  const dialog = trigger?.closest("dialog.reports");
+  if (!dialog) return;
+  const row = trigger.parentElement;
+  const previous = row.querySelector("[data-excel] a");
+  if (previous) return previous.click();
+  row.querySelector("[data-excel]")?.remove();
+  const panel = document.createElement("div");
+  panel.className = "bar";
+  panel.dataset.excel = "";
+  const status = document.createElement("span");
+  status.setAttribute("role", "status");
+  status.style.flexBasis = "100%";
+  panel.append(status);
+  panel.style.flexBasis = "100%";
+  panel.style.overflowWrap = "anywhere";
+  row.append(panel);
+  try {
+    const name = "Reindeer-" + report.date.slice(0,10) + "-" + report.id.slice(0,8) + ".xlsx";
+    const file = new Blob([workbook(report)], {type: XLSX});
+    const link = document.createElement("a");
+    link.download = name;
+    link.href = URL.createObjectURL(file);
+    link.textContent = "ดาวน์โหลดอีกครั้ง";
+    const release = () => URL.revokeObjectURL(link.href);
+    dialog.addEventListener("close", release, {once:true});
+    panel.append(link);
+    const hint = () => {
+      status.textContent = "ตรวจไฟล์ " + name + " ในรายการดาวน์โหลด หากมีหน้าต่างให้เลือกที่เก็บ ให้กดบันทึก";
+    };
+    link.onclick = hint;
+    if (typeof window.showSaveFilePicker === "function") {
+      const save = document.createElement("button");
+      save.type = "button";
+      save.textContent = "บันทึกเป็น…";
+      save.onclick = async () => {
+        save.disabled = true;
+        status.textContent = "เลือกที่เก็บไฟล์ Excel แล้วกดบันทึก";
+        let stream;
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: name,
+            types: [{description: "Excel Workbook", accept: {[XLSX]: [".xlsx"]}}]
+          });
+          stream = await handle.createWritable();
+          await stream.write(file);
+          await stream.close();
+          status.textContent = "บันทึกไฟล์ " + handle.name + " แล้ว";
+        } catch (error) {
+          if (stream) await stream.abort().catch(() => {});
+          status.textContent = error.name === "AbortError" ? "ยกเลิกการบันทึกแล้ว" :
+            "บันทึกไฟล์ไม่ได้ ลองเลือกที่เก็บใหม่ หรือกดดาวน์โหลดอีกครั้ง";
+        } finally {
+          save.disabled = false;
+        }
+      };
+      panel.append(save);
+    }
+    link.click();
+    panel.scrollIntoView({block:"nearest"});
+  } catch {
+    status.textContent = "สร้างไฟล์ Excel ไม่สำเร็จ กรุณาเปิดประวัติแล้วลองอีกครั้ง";
+  }
 }

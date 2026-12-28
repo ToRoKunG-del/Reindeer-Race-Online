@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test race.test.js rooms.test.js",
+    "test": "node --test race.test.js rooms.test.js export.test.js",
     "load": "node simulate.js"
   },
   "dependencies": {
