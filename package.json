@@ -1,0 +1,28 @@
+{
+  "name": "reindeer-race-online",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test race.test.js rooms.test.js",
+    "load": "node simulate.js"
+  },
+  "dependencies": {
+    "@fontsource/kanit": "5.3.1",
+    "@fontsource/lilita-one": "5.3.1",
+    "@supabase/supabase-js": "2.121.0",
+    "express": "5.3.0",
+    "fflate": "0.8.4",
+    "lucide-static": "1.95.0",
+    "qrcode": "1.5.4",
+    "socket.io": "4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "4.8.4"
+  },
+  "license": "MIT"
+}
