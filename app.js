@@ -1,3 +1,4 @@
+import { studentGuide, closeStudentTour } from "./student-guide.js";
 import { TAP_LIMIT, BATCH_MS, MAX_BATCH, RUSH_MS, credit } from "./taps.js";
 import { updateTrack, preview, preloadField } from "./motion.js";
 import { TEAM_SIZE, MAX_TEAMS, LANES, metersPerTap } from "./teams.js";
@@ -143,6 +144,7 @@ function screenForm(message="") {
   main.querySelector("p").textContent=message;
 }
 function home(){
+  closeStudentTour();
   state=null;view="";active=false;hostOK=false;
   if(admin){
     main.className="center";main.textContent="กำลังเตรียมหน้าผู้จัด…";
@@ -164,6 +166,7 @@ function home(){
     enter({name:$("#nickname").value.trim(),code:$("#room").value,token:token()});
   };
   $("#nickname").value=localStorage.raceName||"";
+  studentGuide($("#entry .red"), "entry", labels);
 }
 function token() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) =>
@@ -596,6 +599,7 @@ function player(s) {
     k = s.phase + s.run + s.id + s.mode;
   if (view !== k) {
     view = k;
+    closeStudentTour();
     main.className = s.phase === "lobby" ? "center" : "center playing";
     main.style.setProperty("--team", colors[t.i]);
     main.innerHTML = s.phase === "lobby"
@@ -621,6 +625,9 @@ function player(s) {
           <button id="tap"></button><h3 id="guide"></h3><p id="personal"></p>
           ${studentDemo ? `<div class="demoLinks"><a class="tryStudent" href="/preview">← สนามตัวอย่าง</a><a class="tryStudent" href="/preview?player=1${simpleDemo ? "" : "&amp;mode=normal"}">ลอง${simpleDemo ? "โหมดสมจริง" : "โหมดปกติ"} →</a></div>` : ""}
         </div></section>`;
+    if (s.phase === "lobby") studentGuide($(".pad .guide"), "wait", labels, s.mode);
+    else if (studentDemo) studentGuide($(".cockpit .demoLinks"), "demo", labels, s.mode);
+    else if (s.phase === "paused") studentGuide($("#personal"), "paused", labels, s.mode);
     if ($("#tap")) {
       $("#tap").onpointerdown = (e) => {
         if (e.button === 0) {
@@ -677,7 +684,7 @@ function player(s) {
         ? "ปลดล็อกแล้ว +30 ม."
         : `ของขวัญ ${t.gift} / ${10 * (t.baseCount ?? t.count)} ครั้ง`
       : s.me.penalty
-        ? "กดตอนแดง ติดน้ำแข็งรอบถัดไป 2 วิ"
+        ? "หลังไฟแดงจบ จะติดน้ำแข็ง 2 วินาที"
         : cue(s, sig);
   const limitLabel = " • สูงสุด " + TAP_LIMIT + " ครั้ง/วินาที";
   const rate = ["go", "turbo", "storm", "gift"].includes(sig)
@@ -727,7 +734,9 @@ function render(s) {
   if (s.phase === "results") {
     if (k !== view) {
       view = k;
+      closeStudentTour();
       results(s);
+      if (s.me) studentGuide($(".scoreList"), "results", labels, s.mode);
       if (s.round === s.roundCount) celebrate();
     }
     return;

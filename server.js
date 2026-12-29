@@ -47,7 +47,7 @@ app.get("/",(_,res)=>res.sendFile(root+"index.html"));
 app.get(["/admin","/display","/play","/preview"],(_,res)=>res.sendFile(root+"game.html"));
 app.get("/supabase.js",(_,res)=>res.sendFile(root+"node_modules/@supabase/supabase-js/dist/umd/supabase.js"));
 app.get("/zip.js",(_,res)=>res.sendFile(root+"node_modules/fflate/esm/browser.js"));
-for (const file of ["guide.js", "guide.css", "taps.js", "field.js", "racers.webp", "app.js", "art.js", "teams.js", "style.css", "motion.js", "motion.css", "sound.js", "organizer.js","home.css","landing.js","export.js","privacy.html","kanit.woff2","lilita.woff2","scene.js"])
+for (const file of ["student-guide.js", "guide.js", "guide.css", "taps.js", "field.js", "racers.webp", "app.js", "art.js", "teams.js", "style.css", "motion.js", "motion.css", "sound.js", "organizer.js","home.css","landing.js","export.js","privacy.html","kanit.woff2","lilita.woff2","scene.js"])
   app.get("/" + file, (req, res) => res.sendFile(root + file));
 app.use(
   "/icons",

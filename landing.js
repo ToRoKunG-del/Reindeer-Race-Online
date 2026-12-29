@@ -40,7 +40,31 @@ async function start(path){
   }
   if(step===run){el("notice").textContent=en?"Still offline. Go back and try again.":"ยังเชื่อมต่อไม่ได้ กรุณากลับไปลองใหม่";document.querySelector("progress").hidden=true;}
 }
-el("join").onsubmit=e=>{e.preventDefault();start("/"+mode+"?room="+el("room").value)};
+let skipStudent = false;
+el("join").onsubmit=e=>{
+  e.preventDefault();
+  start("/"+mode+"?room="+el("room").value+(mode==="play" && skipStudent ? "#skip-student" : ""));
+};
+el("howToPlay").onclick = async e => {
+  const launch = e.currentTarget;
+  const {run} = await import("./guide.js");
+  if (el("choices").hidden) return;
+  document.querySelector('[data-mode="play"]').click();
+  const steps = en ? [
+    ['[data-mode="play"]',"Join a race","Choose Join race to play on your phone. The projector is for watching."],
+    ["#room","Use the six-digit room code","Get the code from your teacher or scan the QR code on the race screen."],
+    ["#go","Join with a nickname","Enter the code and tap Join. You can learn the signals in Thai before joining, even without a code."]
+  ] : [
+    ['[data-mode="play"]',"นักเรียนเลือกเข้าร่วมเกม","เล่นจากมือถือของเราเอง ถ้าสแกน QR บนจอสนาม จะข้ามไปหน้ากรอกชื่อเล่นได้เลย"],
+    ["#room","ใส่รหัส 6 หลัก","ดูรหัสห้องจากจอของครู แล้วกรอกตัวเลขให้ครบ 6 หลัก"],
+    ["#go","เข้าเกมด้วยชื่อเล่น","กดปุ่มนี้เมื่อมีรหัส หรือไปลองกด TAP และฝึกดูสัญญาณก่อนได้ แม้ยังไม่มีรหัสห้อง"]
+  ];
+  run([en?"Student guide":"วิธีเล่น", en?"Practice in Thai":"ลองฝึกกด", steps], launch, done => {
+    skipStudent = !done;
+    const code = el("room").value;
+    if (done) start("/play"+(/^\d{6}$/.test(code)?"?room="+code:"")+"#learn");
+  }, en);
+};
 for(const link of document.querySelectorAll("[data-path]")){
   link.href=base+link.dataset.path;
   link.onclick=e=>{e.preventDefault();start(link.dataset.path)};

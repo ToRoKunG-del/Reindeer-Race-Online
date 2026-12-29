@@ -73,3 +73,56 @@ dialog.rr-tour::backdrop {background:transparent}
   .rr-top {margin-bottom:0}
   .rr-tour .rr-skip {min-height:30px}
 }
+
+/* Local practice inside the student guide, separated from the live tap zone. */
+.rr-manuals {display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 -6px}
+.rr-manuals .rr-help {margin:0;padding:7px 10px;min-height:40px}
+.rr-manuals .rr-help:first-child {color:#8fffe0}
+.rr-school {margin:8px auto 0}
+#entry .rr-school {margin:0 auto}
+dialog.rr-sample[open] {
+  display:flex;flex-direction:column;justify-content:safe center;align-items:center;
+  gap:17px;padding:14px 10px;overflow:auto;background:#031128d9;
+}
+.rr-sample .rr-ring,.rr-stage[hidden] {display:none}
+.rr-sample .rr-tip,.rr-tour .rr-stage {
+  position:relative;inset:auto!important;width:min(100%,365px);flex:none;
+}
+.rr-sample .rr-tip::before {left:50%;top:0}
+.rr-stage {
+  border:2px solid #77caff;border-radius:24px;padding:14px 20px;color:#ecfaff;
+  background:radial-gradient(ellipse at center,#23568e,#0b2651 85%);
+  text-align:center;box-shadow:0 4px 0 #061633, inset 0 1px #fff5;
+}
+.rr-trial-head {display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:14px}
+.rr-trial-head b {font-variant-numeric:tabular-nums;color:#ffdc68}
+.rr-runway {height:10px;border-radius:6px;background:#061738;margin:8px auto 14px;overflow:hidden}
+.rr-runway div {height:100%;background:linear-gradient(90deg,#2ae8a5,#b2ffe7);border-radius:inherit}
+.rr-tour button.rr-trial-tap {
+  width:clamp(125px,22dvh,182px);height:auto;aspect-ratio:1;border-radius:50%;
+  flex-direction:column;gap:0;background:var(--bg,#74d4ff);color:#0a2344;
+  border:6px solid #fffa;box-shadow:0 7px #061633,0 0 24px color-mix(in srgb,var(--bg,#74d4ff) 45%,transparent),inset 0 -8px #00193527;
+  font-size:16px;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.rr-tour .rr-trial-tap:enabled:active {transform:translateY(4px) scale(.96)}
+.rr-trial-tap strong {font:clamp(30px,6dvh,50px)/1.1 L,K,sans-serif}
+.rr-trial-cue {color:#d8f7ff;margin-top:14px;font-size:16px}
+.rr-sample .rr-index {white-space:nowrap}
+.rr-sample .rr-bottom {flex-wrap:wrap}
+@media(max-height:530px) and (min-width:560px) {
+  dialog.rr-sample[open]{flex-direction:row;align-items:safe center}
+  .rr-tour .rr-stage {width:min(40vw,300px);padding:10px}
+  .rr-trial-head {font-size:12px}
+  .rr-sample .rr-tip {width:min(52vw,405px)}
+  .rr-sample .rr-tip::before {top:50%;left:0}
+  .rr-sample #rr-copy {max-height:31dvh}
+}
+@media(max-width:365px){
+  .rr-manuals .rr-help {font-size:13px;padding:5px}
+  .rr-trial-head {font-size:12px}
+  .rr-sample .rr-bottom {gap:4px}
+  .rr-sample button {padding-inline:7px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .rr-runway div {transition:width .12s ease-out}
+}

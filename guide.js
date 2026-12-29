@@ -93,9 +93,13 @@ export function hostGuide(page, anchor) {
 }
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
-function run([section, finish, items], launch, onFinish, en, page, start = 0) {
+export function closeStudentTour() {
+  if (active?.page === "student") active.close();
+}
+
+export function run([section, finish, items], launch, onFinish, en, page, start = 0) {
   active?.close();
-  const steps = items.filter(([selector]) => $(selector)?.getClientRects().length);
+  const steps = items.filter(([selector]) => typeof selector === "function" || $(selector)?.getClientRects().length);
   if (!steps.length) return;
   const dialog = document.createElement("dialog");
   dialog.className = "rr-tour";
@@ -103,6 +107,7 @@ function run([section, finish, items], launch, onFinish, en, page, start = 0) {
   dialog.setAttribute("aria-describedby","rr-copy");
   dialog.innerHTML = `
     <div class="rr-ring" aria-hidden="true"></div>
+    <div class="rr-stage" hidden></div>
     <section class="rr-tip">
       <div class="rr-top"><span class="rr-chapter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17l17.32-10M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4m10 14-1-4 4-1M4 14l4 1-1 4M17 5l-1 4 4 1"/></svg>${section}</span>
       <button class="rr-skip">${en?"Skip":"ข้าม (Skip)"}</button></div>
@@ -122,9 +127,11 @@ function run([section, finish, items], launch, onFinish, en, page, start = 0) {
   const scrollY = window.scrollY;
   const controller = new AbortController();
   const signal = controller.signal;
-  let target, frame;
+  let target, frame, practice;
+  const stage = get(".rr-stage");
   const observer = new ResizeObserver(schedule);
   function close() {
+    practice?.abort();
     controller.abort();
     cancelAnimationFrame(frame);
     observer.disconnect();
@@ -144,7 +151,9 @@ function run([section, finish, items], launch, onFinish, en, page, start = 0) {
     frame = requestAnimationFrame(position);
   }
   function position() {
-    if (!target?.isConnected || !launch.isConnected) return close();
+    if (!launch.isConnected) return close();
+    if (practice) return;
+    if (!target?.isConnected) return close();
     const w = dialog.clientWidth, h = dialog.clientHeight;
     let rect = target.getBoundingClientRect();
     const gap = 19, pad = 12, tw = tip.offsetWidth;
@@ -186,17 +195,30 @@ function run([section, finish, items], launch, onFinish, en, page, start = 0) {
   function show(i) {
     active.step = i;
     const [selector,title,body] = steps[i];
-    target = $(selector);
-    if (!target) return close();
+    practice?.abort();
+    practice = null;
+    stage.replaceChildren();
+    const sample = typeof selector === "function";
+    stage.hidden = !sample;
+    dialog.classList.toggle("rr-sample", sample);
+    target = sample ? null : $(selector);
+    if (!sample && !target) return close();
     const last = i === steps.length-1;
     get("#rr-title").textContent = title;
     get("#rr-copy").textContent = body;
     get(".rr-index").textContent = steps.length > 1 ? (i+1)+" / "+steps.length : "";
     get(".rr-meter").style.width = (100*(i+1)/steps.length)+"%";
     prev.hidden = i === 0;
-    next.textContent = last ? finish : "ถัดไป →";
+    next.textContent = last ? finish : en ? "Next →" : "ถัดไป →";
+    prev.textContent = en ? "Back" : "ย้อนกลับ";
     next.focus({preventScroll:true});
     observer.disconnect();
+    if (sample) {
+      practice = new AbortController();
+      selector(stage, practice.signal);
+      dialog.scrollTop = 0;
+      return;
+    }
     observer.observe(target);
     observer.observe(tip);
     target.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
@@ -215,7 +237,7 @@ function run([section, finish, items], launch, onFinish, en, page, start = 0) {
     if (e.key === "ArrowLeft" && active.step > 0) prev.click();
     if (e.key === "ArrowRight" && active.step < steps.length-1) next.click();
   };
-  window.addEventListener("resize",()=>show(active.step),{signal});
+  window.addEventListener("resize",()=>{ if (!practice) show(active.step); },{signal});
   window.addEventListener("scroll",schedule,{capture:true,signal});
   document.fonts.ready.then(()=>{if(!signal.aborted) schedule();});
   show(Math.min(start,steps.length-1));
