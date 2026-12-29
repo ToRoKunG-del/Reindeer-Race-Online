@@ -45,5 +45,10 @@ for(const link of document.querySelectorAll("[data-path]")){
   link.href=base+link.dataset.path;
   link.onclick=e=>{e.preventDefault();start(link.dataset.path)};
 }
+el("howToHost").onclick = async e => {
+  const trigger = e.currentTarget;
+  const {landingGuide} = await import("./guide.js");
+  if (!el("choices").hidden) landingGuide(trigger, start, en);
+};
 const code=new URLSearchParams(location.search).get("room");
 if(/^\d{6}$/.test(code)){el("room").value=code;start("/play?room="+code);}

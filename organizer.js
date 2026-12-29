@@ -1,3 +1,5 @@
+import {hostGuide} from "./guide.js";
+export {hostGuide};
 const $=q=>document.querySelector(q);
 let client, current, guest, busy=false;
 const cacheKey="rr.guest.history";
@@ -49,6 +51,7 @@ export async function hostHome(main,login,toast,token){
       button.disabled=false;
     };
   }
+  if ($("#guest")) hostGuide("login", main.querySelector("h2"));
 }
 export async function identify(socket,done,toast){
   await authReady;

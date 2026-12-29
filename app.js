@@ -322,6 +322,7 @@ function config() {
   };
   $("#capacity").value = state?.capacity || 80;
   $("#capacity").oninput();
+  host.hostGuide("setup", main.querySelector("h2"));
   $("#cancel").onclick = () => {
     if (state.id) {
       view = "";
@@ -413,6 +414,7 @@ function adminView(s) {
       b.onclick = () => command(b.dataset.act);
     for (const b of main.querySelectorAll("[data-event]"))
       b.onclick = () => command("effect", { name: b.dataset.event });
+    host.hostGuide(s.checking ? null : lobby ? "lobby" : racing ? "race" : "results", $("#records"));
   }
   $("#count").textContent =
     `${s.count} / ${s.capacity} คน • ออนไลน์ ${s.online}`;
